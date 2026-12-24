@@ -5,85 +5,172 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>استمارة التشخيص الذاتي الموحدة - طنجة أصيلة</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; margin: 0; padding: 16px; }
-    .card { max-width: 720px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; }
-    h1 { margin-top: 0; font-size: 1.35rem; }
-    .q { margin-bottom: 16px; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; margin: 0; padding: 16px; color: #1f2937; }
+    .card { max-width: 780px; margin: auto; background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    .subtitle { color: #475569; margin: 0 0 18px; font-size: 0.95rem; }
+    h2 { font-size: 1.1rem; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; color: #0f172a; }
+    .q { margin-bottom: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafafa; }
     label { display: block; font-weight: 600; margin-bottom: 6px; }
-    select, input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; background: #fff; font-size: 0.95rem; }
     small { display: block; color: #64748b; margin-top: 4px; }
-    button { background: #15803d; color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 1rem; cursor: pointer; width: 100%; }
-    .result { margin-top: 18px; padding: 14px; border-radius: 8px; background: #ecfdf5; border: 1px solid #86efac; display: none; }
+    button { width: 100%; margin-top: 16px; background: #15803d; color: #fff; border: 0; padding: 13px 18px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .result { margin-top: 18px; padding: 14px; border-radius: 8px; border: 1px solid #86efac; background: #f0fdf4; display: none; line-height: 1.8; }
+    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .btn-mail { display: block; text-align: center; background: #1d4ed8; color: #fff; text-decoration: none; padding: 12px; border-radius: 8px; font-weight: 600; }
+    .btn-copy { width: 100%; margin-top: 0; background: #475569; color: #fff; border: 0; padding: 11px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>استمارة التشخيص الذاتي الموحدة - طنجة أصيلة</h1>
+    <p class="subtitle">تقييم من 24 بنداً (0 = غير جاهز، 1 = جزئي، 2 = جاهز بالكامل — المجموع 48).</p>
+
     <form id="diagForm">
       <div class="q">
         <label for="company">رمز الشركة أو المكتب</label>
-        <input
-          type="text"
-          id="company"
-          placeholder="مثال: TA-01"
-          autocomplete="off"
-          autocapitalize="characters"
-          pattern="[A-Z0-9_-]+"
-          required
-        />
+        <input type="text" id="company" required placeholder="مثال: TA-01" autocomplete="off" autocapitalize="characters">
         <small>يُكتب الرمز فقط بدون مسافات وبأحرف كبيرة.</small>
       </div>
-      <div class="q">
-        <label>1. جاهزية سجل SARF</label>
-        <select class="score">
-          <option value="0">غير جاهز (0)</option>
-          <option value="1">جزئي (1)</option>
-          <option value="2">جاهز بالكامل (2)</option>
-        </select>
-      </div>
-      <div class="q">
-        <label>2. إجراءات مكافحة غسل الأموال</label>
-        <select class="score">
-          <option value="0">غير جاهز (0)</option>
-          <option value="1">جزئي (1)</option>
-          <option value="2">جاهز بالكامل (2)</option>
-        </select>
-      </div>
-      <div class="q">
-        <label>3. حفظ الوثائق والأرشفة والتكوين</label>
-        <select class="score">
-          <option value="0">غير جاهز (0)</option>
-          <option value="1">جزئي (1)</option>
-          <option value="2">جاهز بالكامل (2)</option>
-        </select>
-      </div>
-      <button type="submit">حساب النتيجة وإرسال واتساب</button>
+
+      <div id="sectionsContainer"></div>
+
+      <button type="submit">حساب النتيجة وتحضير الإرسال بالبريد</button>
     </form>
+
     <div class="result" id="resultBox"></div>
   </div>
 
   <script>
-    const companyInput = document.getElementById('company');
-    companyInput.addEventListener('input', () => {
-      companyInput.value = companyInput.value.replace(/\s+/g, '').toUpperCase();
+    const TARGET_EMAIL = "alscta1@gmail.com";
+
+    const SECTIONS = [
+      {
+        key: "M1",
+        title: "المحور الأول: الحكامة والمسؤولية",
+        items: [
+          "التزام الإدارة والتسيير",
+          "تعيين مسؤول الامتثال",
+          "تحديد المسؤوليات والصلاحيات",
+          "اعتماد سياسة مكافحة غسل الأموال",
+          "توفير الموارد البشرية والتقنية",
+          "التكوين والتحسيس",
+          "التوثيق وحفظ السجلات",
+          "التقييم الدوري للمنظومة"
+        ]
+      },
+      {
+        key: "M2",
+        title: "المحور الثاني: اليقظة والامتثال",
+        items: [
+          "التعرف على الزبون والتحقق من هويته",
+          "تحديد المستفيد الفعلي",
+          "تصنيف الزبائن حسب المخاطر",
+          "تطبيق تدابير اليقظة المعززة",
+          "مراقبة العمليات",
+          "رصد العمليات غير الاعتيادية",
+          "التصريح بالاشتباه وفق المساطر القانونية",
+          "احترام العقوبات المالية المستهدفة وقوائم الجزاءات"
+        ]
+      },
+      {
+        key: "M3",
+        title: "المحور الثالث: الرقابة الداخلية والفعالية",
+        items: [
+          "وجود مساطر مكتوبة ومحيّنة",
+          "المراقبة المستمرة للعمليات",
+          "الفصل بين المهام",
+          "المراقبة على مستوى نقاط البيع",
+          "الاختبارات الدورية للامتثال",
+          "معالجة الاختلالات المكتشفة",
+          "حفظ الأدلة والوثائق",
+          "تتبع الإجراءات التصحيحية"
+        ]
+      }
+    ];
+
+    const container = document.getElementById("sectionsContainer");
+    SECTIONS.forEach((sec, sIdx) => {
+      const h2 = document.createElement("h2");
+      h2.textContent = sec.title;
+      container.appendChild(h2);
+
+      sec.items.forEach((labelText, iIdx) => {
+        const q = document.createElement("div");
+        q.className = "q";
+        q.innerHTML = `
+          <label for="q_${sIdx}_${iIdx}">${iIdx + 1}. ${labelText}</label>
+          <select id="q_${sIdx}_${iIdx}" class="score" data-sec="${sIdx}">
+            <option value="0">غير جاهز (0)</option>
+            <option value="1">جزئي (1)</option>
+            <option value="2">جاهز بالكامل (2)</option>
+          </select>
+        `;
+        container.appendChild(q);
+      });
     });
 
-    document.getElementById('diagForm').addEventListener('submit', (e) => {
+    const companyInput = document.getElementById("company");
+    const cleanCode = (val) => val.replace(/\s+/g, "").toUpperCase();
+    companyInput.addEventListener("input", () => {
+      companyInput.value = cleanCode(companyInput.value);
+    });
+
+    document.getElementById("diagForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const company = companyInput.value.replace(/\s+/g, '').toUpperCase();
-      companyInput.value = company;
+      const code = cleanCode(companyInput.value);
+      companyInput.value = code;
 
-      const scores = [...document.querySelectorAll('.score')].map((s) => Number(s.value));
-      const total = scores.reduce((a, b) => a + b, 0);
-      const maxScore = scores.length * 2;
-      const pct = Math.round((total / maxScore) * 100);
+      const secTotals = [0, 0, 0];
+      const secMax = SECTIONS.map(s => s.items.length * 2);
 
-      const text = `رمز المكتب: ${company} | النتيجة: ${total}/${maxScore} (${pct}%)`;
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      document.querySelectorAll(".score").forEach(sel => {
+        const idx = Number(sel.dataset.sec);
+        secTotals[idx] += Number(sel.value);
+      });
 
-      const box = document.getElementById('resultBox');
-      box.style.display = 'block';
-      box.innerHTML = `<strong>${text}</strong><br><br><a href="${waUrl}" target="_blank" rel="noopener">فتح واتساب لإرسال النتيجة</a>`;
+      const total = secTotals.reduce((a, b) => a + b, 0);
+      const maxTotal = secMax.reduce((a, b) => a + b, 0);
+      const pct = Math.round((total / maxTotal) * 100);
+      const level = pct >= 80 ? "مرتفع" : (pct >= 50 ? "متوسط" : "منخفض");
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      const subject = `نتيجة التشخيص الذاتي - ${code} - ${dateStr}`;
+      const bodyText = [
+        `استمارة التشخيص الذاتي الموحدة - طنجة أصيلة`,
+        `التاريخ: ${dateStr}`,
+        `رمز الشركة أو المكتب: ${code}`,
+        ``,
+        `النتيجة الإجمالية: ${total}/${maxTotal} (${pct}%)`,
+        `مستوى الجاهزية: ${level}`,
+        ``,
+        `تفصيل المحاور:`,
+        `- المحور الأول (الحكامة والمسؤولية): ${secTotals[0]}/${secMax[0]}`,
+        `- المحور الثاني (اليقظة والامتثال): ${secTotals[1]}/${secMax[1]}`,
+        `- المحور الثالث (الرقابة الداخلية والفعالية): ${secTotals[2]}/${secMax[2]}`
+      ].join("\n");
+
+      const mailtoUrl = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+      const box = document.getElementById("resultBox");
+      box.style.display = "block";
+      box.innerHTML = `
+        <div><strong>رمز المكتب: ${code} | النتيجة: ${total}/${maxTotal} (${pct}%) | الجاهزية: ${level}</strong></div>
+        <div>م1: ${secTotals[0]}/${secMax[0]} | م2: ${secTotals[1]}/${secMax[1]} | م3: ${secTotals[2]}/${secMax[2]}</div>
+        <div class="actions">
+          <a class="btn-mail" href="${mailtoUrl}">إرسال النتيجة بالبريد إلى الجمعية</a>
+          <button type="button" class="btn-copy" id="copyBtn">نسخ نص النتيجة يدوياً</button>
+        </div>
+      `;
+
+      document.getElementById("copyBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(bodyText);
+          document.getElementById("copyBtn").textContent = "تم نسخ النتيجة بنجاح";
+        } catch {
+          alert("تعذر النسخ التلقائي، يمكنك تحديد النص يدوياً.");
+        }
+      });
     });
   </script>
 </body>
