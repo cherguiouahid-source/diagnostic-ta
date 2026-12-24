@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استمارة التشخيص الذاتي - طنجة أصيلة</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #1f2937; }
+    .card { max-width: 720px; margin: auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+    h1 { margin-top: 0; font-size: 1.35rem; }
+    .q { margin-bottom: 16px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    select, input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+    button { background: #15803d; color: #fff; border: 0; padding: 12px 18px; border-radius: 8px; font-size: 1rem; cursor: pointer; width: 100%; }
+    .result { margin-top: 18px; padding: 14px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>استمارة التشخيص الذاتي الموحدة - طنجة أصيلة</h1>
+    <form id="diagForm">
+      <div class="q">
+        <label>اسم الشركة أو المكتب</label>
+        <input type="text" id="company" required placeholder="مثال: مكتب صرف الأمل" />
+      </div>
+      <div class="q">
+        <label>1. جاهزية سجل SARF والتصاريح</label>
+        <select class="score">
+          <option value="0">غير جاهز (0)</option>
+          <option value="1">جزئي (1)</option>
+          <option value="2">جاهز بالكامل (2)</option>
+        </select>
+      </div>
+      <div class="q">
+        <label>2. إجراءات مكافحة غسل الأموال (KYC / اليقظة)</label>
+        <select class="score">
+          <option value="0">غير جاهز (0)</option>
+          <option value="1">جزئي (1)</option>
+          <option value="2">جاهز بالكامل (2)</option>
+        </select>
+      </div>
+      <div class="q">
+        <label>3. حفظ الوثائق والأرشفة والتكوين</label>
+        <select class="score">
+          <option value="0">غير جاهز (0)</option>
+          <option value="1">جزئي (1)</option>
+          <option value="2">جاهز بالكامل (2)</option>
+        </select>
+      </div>
+      <button type="submit">حساب النتيجة وتحضير رسالة واتساب</button>
+    </form>
+    <div class="result" id="resultBox"></div>
+  </div>
+  <script>
+    document.getElementById('diagForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const company = document.getElementById('company').value.trim();
+      const scores = [...document.querySelectorAll('.score')].map(s => Number(s.value));
+      const total = scores.reduce((a, b) => a + b, 0);
+      const pct = Math.round((total / (scores.length * 2)) * 100);
+      const text = `تشخيص ${company}: النتيجة ${total}/${scores.length * 2} (${pct}%)`;
+      const box = document.getElementById('resultBox');
+      box.style.display = 'block';
+      box.innerHTML = `<strong>${text}</strong><br><br><a target="_blank" href="https://wa.me/?text=${encodeURIComponent(text)}">إرسال عبر واتساب</a>`;
+    });
+  </script>
+</body>
+</html>
