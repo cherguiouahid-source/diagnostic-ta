@@ -12,37 +12,46 @@
     h2 { font-size: 1.1rem; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; color: #0f172a; }
     .q { margin-bottom: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafafa; }
     label { display: block; font-weight: 600; margin-bottom: 6px; }
-    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; background: #fff; font-size: 0.95rem; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; background: #fff; }
     small { display: block; color: #64748b; margin-top: 4px; }
-    button { width: 100%; margin-top: 16px; background: #15803d; color: #fff; border: 0; padding: 13px 18px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-    .result { margin-top: 18px; padding: 14px; border-radius: 8px; border: 1px solid #86efac; background: #f0fdf4; display: none; line-height: 1.8; }
+    button { width: 100%; margin-top: 16px; background: #15803d; color: #fff; border: 0; padding: 13px 18px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .result { margin-top: 18px; padding: 14px; border-radius: 8px; border: 1px solid #86efac; background: #f0fdf4; display: none; }
     .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-    .btn-mail { display: block; text-align: center; background: #1d4ed8; color: #fff; text-decoration: none; padding: 12px; border-radius: 8px; font-weight: 600; }
-    .btn-copy { width: 100%; margin-top: 0; background: #475569; color: #fff; border: 0; padding: 11px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .btn-mail { display: block; text-align: center; background: #1d4ed8; color: #fff; text-decoration: none; padding: 12px; border-radius: 8px; font-weight: 700; }
+    .btn-copy { width: 100%; margin-top: 0; background: #475569; color: #fff; border: 0; padding: 11px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .sync-status { margin-top: 10px; font-size: 0.92rem; font-weight: 600; color: #0f172a; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>استمارة التشخيص الذاتي الموحدة - طنجة أصيلة</h1>
-    <p class="subtitle">تقييم من 24 بنداً (0 = غير جاهز، 1 = جزئي، 2 = جاهز بالكامل — المجموع 48).</p>
+    <p class="subtitle">تقييم من 24 بنداً (0 = غير جاهز، 1 = جزئي، 2 = جاهز بالكامل - المجموع 48). المدينة الافتراضية: طنجة.</p>
 
     <form id="diagForm">
       <div class="q">
         <label for="company">رمز الشركة أو المكتب</label>
-        <input type="text" id="company" required placeholder="مثال: TA-01" autocomplete="off" autocapitalize="characters">
+        <input type="text" id="company" required placeholder="مثال: TA-01" autocomplete="off" autocapitalize="characters" />
         <small>يُكتب الرمز فقط بدون مسافات وبأحرف كبيرة.</small>
       </div>
 
       <div id="sectionsContainer"></div>
 
-      <button type="submit">حساب النتيجة وتحضير الإرسال بالبريد</button>
+      <button type="submit">حساب النتيجة وحفظها وتحضير الإرسال بالبريد</button>
     </form>
 
-    <div class="result" id="resultBox"></div>
+    <div class="result" id="resultBox">
+      <div id="resultSummary"></div>
+      <p class="sync-status" id="syncStatus"></p>
+      <div class="actions">
+        <a id="mailLink" class="btn-mail" href="#" target="_blank" rel="noopener">إرسال النتيجة بالبريد (خيار احتياطي)</a>
+        <button type="button" id="copyBtn" class="btn-copy">نسخ ملخص النتيجة</button>
+      </div>
+    </div>
   </div>
 
   <script>
     const TARGET_EMAIL = "alscta1@gmail.com";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyr1vkY5JZEVDNC7UQ_ZR3cALPS8ey64BMBaL0zd8aUNkhr8ytOrhfJzwZIH3hWY4w/exec";
 
     const SECTIONS = [
       {
@@ -77,100 +86,133 @@
         key: "M3",
         title: "المحور الثالث: الرقابة الداخلية والفعالية",
         items: [
-          "وجود مساطر مكتوبة ومحيّنة",
-          "المراقبة المستمرة للعمليات",
-          "الفصل بين المهام",
-          "المراقبة على مستوى نقاط البيع",
-          "الاختبارات الدورية للامتثال",
-          "معالجة الاختلالات المكتشفة",
-          "حفظ الأدلة والوثائق",
-          "تتبع الإجراءات التصحيحية"
+          "إجراءات الرقابة الداخلية اليومية",
+          "التدقيق الداخلي أو المستقل",
+          "معالجة الملاحظات والتوصيات",
+          "أمن المعطيات والأنظمة المعلوماتية",
+          "خطة استمرارية النشاط",
+          "تحديث السجلات والبيانات في الآجال",
+          "الجاهزية للتفتيش والمراقبة",
+          "مؤشرات الأداء والمتابعة"
         ]
       }
     ];
 
     const container = document.getElementById("sectionsContainer");
+    const secMax = SECTIONS.map(s => s.items.length * 2);
+
     SECTIONS.forEach((sec, sIdx) => {
       const h2 = document.createElement("h2");
       h2.textContent = sec.title;
       container.appendChild(h2);
 
       sec.items.forEach((labelText, iIdx) => {
-        const q = document.createElement("div");
-        q.className = "q";
-        q.innerHTML = `
-          <label for="q_${sIdx}_${iIdx}">${iIdx + 1}. ${labelText}</label>
-          <select id="q_${sIdx}_${iIdx}" class="score" data-sec="${sIdx}">
-            <option value="0">غير جاهز (0)</option>
-            <option value="1">جزئي (1)</option>
-            <option value="2">جاهز بالكامل (2)</option>
+        const id = `q_${sIdx}_${iIdx}`;
+        const div = document.createElement("div");
+        div.className = "q";
+        div.innerHTML = `
+          <label for="${id}">${iIdx + 1}. ${labelText}</label>
+          <select id="${id}" required>
+            <option value="">-- اختر التقييم --</option>
+            <option value="0">0 - غير جاهز</option>
+            <option value="1">1 - جزئي</option>
+            <option value="2">2 - جاهز بالكامل</option>
           </select>
         `;
-        container.appendChild(q);
+        container.appendChild(div);
       });
     });
 
-    const companyInput = document.getElementById("company");
-    const cleanCode = (val) => val.replace(/\s+/g, "").toUpperCase();
-    companyInput.addEventListener("input", () => {
-      companyInput.value = cleanCode(companyInput.value);
-    });
+    function getLevel(pct) {
+      if (pct >= 85) return "جاهزية مرتفعة";
+      if (pct >= 60) return "جاهزية متوسطة";
+      return "جاهزية منخفضة";
+    }
 
-    document.getElementById("diagForm").addEventListener("submit", (e) => {
+    document.getElementById("diagForm").addEventListener("submit", function (e) {
       e.preventDefault();
-      const code = cleanCode(companyInput.value);
-      companyInput.value = code;
 
-      const secTotals = [0, 0, 0];
-      const secMax = SECTIONS.map(s => s.items.length * 2);
+      const rawCode = document.getElementById("company").value || "";
+      const code = rawCode.replace(/\s+/g, "").toUpperCase();
+      const dateStr = new Date().toISOString().slice(0, 10);
 
-      document.querySelectorAll(".score").forEach(sel => {
-        const idx = Number(sel.dataset.sec);
-        secTotals[idx] += Number(sel.value);
+      const secTotals = SECTIONS.map((sec, sIdx) => {
+        let sum = 0;
+        sec.items.forEach((_, iIdx) => {
+          sum += Number(document.getElementById(`q_${sIdx}_${iIdx}`).value || 0);
+        });
+        return sum;
       });
 
       const total = secTotals.reduce((a, b) => a + b, 0);
       const maxTotal = secMax.reduce((a, b) => a + b, 0);
       const pct = Math.round((total / maxTotal) * 100);
-      const level = pct >= 80 ? "مرتفع" : (pct >= 50 ? "متوسط" : "منخفض");
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const level = getLevel(pct);
 
-      const subject = `نتيجة التشخيص الذاتي - ${code} - ${dateStr}`;
-      const bodyText = [
-        `استمارة التشخيص الذاتي الموحدة - طنجة أصيلة`,
+      const p1Pct = Math.round((secTotals[0] / secMax[0]) * 100);
+      const p2Pct = Math.round((secTotals[1] / secMax[1]) * 100);
+      const p3Pct = Math.round((secTotals[2] / secMax[2]) * 100);
+
+      const summaryText = [
+        "استمارة التشخيص الذاتي الموحدة - طنجة أصيلة",
+        `الرمز: ${code}`,
         `التاريخ: ${dateStr}`,
-        `رمز الشركة أو المكتب: ${code}`,
-        ``,
         `النتيجة الإجمالية: ${total}/${maxTotal} (${pct}%)`,
-        `مستوى الجاهزية: ${level}`,
-        ``,
-        `تفصيل المحاور:`,
-        `- المحور الأول (الحكامة والمسؤولية): ${secTotals[0]}/${secMax[0]}`,
-        `- المحور الثاني (اليقظة والامتثال): ${secTotals[1]}/${secMax[1]}`,
-        `- المحور الثالث (الرقابة الداخلية والفعالية): ${secTotals[2]}/${secMax[2]}`
+        `المستوى: ${level}`,
+        `- المحور الأول: ${secTotals[0]}/${secMax[0]} (${p1Pct}%)`,
+        `- المحور الثاني: ${secTotals[1]}/${secMax[1]} (${p2Pct}%)`,
+        `- المحور الثالث: ${secTotals[2]}/${secMax[2]} (${p3Pct}%)`
       ].join("\n");
 
-      const mailtoUrl = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+      const resultBox = document.getElementById("resultBox");
+      const resultSummary = document.getElementById("resultSummary");
+      const syncStatus = document.getElementById("syncStatus");
+      const mailLink = document.getElementById("mailLink");
 
-      const box = document.getElementById("resultBox");
-      box.style.display = "block";
-      box.innerHTML = `
-        <div><strong>رمز المكتب: ${code} | النتيجة: ${total}/${maxTotal} (${pct}%) | الجاهزية: ${level}</strong></div>
-        <div>م1: ${secTotals[0]}/${secMax[0]} | م2: ${secTotals[1]}/${secMax[1]} | م3: ${secTotals[2]}/${secMax[2]}</div>
-        <div class="actions">
-          <a class="btn-mail" href="${mailtoUrl}">إرسال النتيجة بالبريد إلى الجمعية</a>
-          <button type="button" class="btn-copy" id="copyBtn">نسخ نص النتيجة يدوياً</button>
-        </div>
-      `;
+      resultSummary.innerHTML = summaryText.replace(/\n/g, "<br>");
+      syncStatus.textContent = "جاري حفظ النتيجة تلقائياً في سجل الجمعية...";
+      resultBox.style.display = "block";
 
-      document.getElementById("copyBtn").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(bodyText);
-          document.getElementById("copyBtn").textContent = "تم نسخ النتيجة بنجاح";
-        } catch {
-          alert("تعذر النسخ التلقائي، يمكنك تحديد النص يدوياً.");
-        }
-      });
+      const subject = encodeURIComponent(`نتيجة التشخيص الذاتي - ${code} - ${dateStr}`);
+      const body = encodeURIComponent(summaryText);
+      mailLink.href = `mailto:${TARGET_EMAIL}?subject=${subject}&body=${body}`;
+
+      document.getElementById("copyBtn").onclick = function () {
+        navigator.clipboard?.writeText(summaryText);
+        this.textContent = "تم نسخ الملخص";
+      };
+
+      const payload = {
+        companyCode: code,
+        city: "طنجة",
+        diagDate: dateStr,
+        posCount: 1,
+        staffCount: 0,
+        completionPct: 100,
+        s1: secTotals[0],
+        s2: secTotals[1],
+        s3: secTotals[2],
+        total: total,
+        p1Pct: p1Pct,
+        p2Pct: p2Pct,
+        p3Pct: p3Pct,
+        overallPct: pct,
+        level: level,
+        companyEmail: ""
+      };
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+        .then(() => {
+          syncStatus.textContent = "تم إرسال النتيجة إلى سجل الجمعية (Submissions). تحقق من الجدول والبريد.";
+        })
+        .catch(() => {
+          syncStatus.textContent = "تعذر الحفظ التلقائي، استخدم زر البريد أو النسخ أعلاه.";
+        });
     });
   </script>
 </body>
