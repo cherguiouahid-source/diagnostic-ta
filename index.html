@@ -3,217 +3,345 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>استمارة التشخيص الذاتي الموحدة - طنجة أصيلة</title>
+  <title>استمارة التشخيص الموحدة — طنجة أصيلة</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; margin: 0; padding: 16px; color: #1f2937; }
-    .card { max-width: 780px; margin: auto; background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-    h1 { margin: 0 0 6px; font-size: 1.35rem; }
-    .subtitle { color: #475569; margin: 0 0 18px; font-size: 0.95rem; }
-    h2 { font-size: 1.1rem; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; color: #0f172a; }
-    .q { margin-bottom: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafafa; }
-    label { display: block; font-weight: 600; margin-bottom: 6px; }
-    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; background: #fff; }
-    small { display: block; color: #64748b; margin-top: 4px; }
-    button { width: 100%; margin-top: 16px; background: #15803d; color: #fff; border: 0; padding: 13px 18px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
-    .result { margin-top: 18px; padding: 14px; border-radius: 8px; border: 1px solid #86efac; background: #f0fdf4; display: none; }
-    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-    .btn-mail { display: block; text-align: center; background: #1d4ed8; color: #fff; text-decoration: none; padding: 12px; border-radius: 8px; font-weight: 700; }
-    .btn-copy { width: 100%; margin-top: 0; background: #475569; color: #fff; border: 0; padding: 11px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .sync-status { margin-top: 10px; font-size: 0.92rem; font-weight: 600; color: #0f172a; }
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #18222f;
+      --muted: #5b6878;
+      --primary: #0f5c4d;
+      --primary-hover: #0b463b;
+      --border: #d7dfe7;
+      --ok-bg: #eefaf6;
+      --ok-border: #8ad3bc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; color: var(--primary); }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .pillar {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      background: #fcfcfd;
+    }
+    .pillar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .item {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-top: 1px dashed #e5ebf0;
+    }
+    .item:first-of-type { border-top: none; }
+    .summary {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 18px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .kpi strong { display: block; font-size: 1.25rem; color: var(--primary); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e8eef3; color: var(--text); }
+    .status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+    @media (max-width: 640px) {
+      .item { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>استمارة التشخيص الذاتي الموحدة - طنجة أصيلة</h1>
-    <p class="subtitle">تقييم من 24 بنداً (0 = غير جاهز، 1 = جزئي، 2 = جاهز بالكامل - المجموع 48). المدينة الافتراضية: طنجة.</p>
+  <div class="container">
+    <h1>استمارة التشخيص الموحدة ثلاثية الأجزاء</h1>
+    <div class="subtitle">
+      الجمعية المحلية لشركات صرف العملات — طنجة أصيلة | النظام المعتمد: الرمز <strong>TA-26-XXX</strong> ونسب التقييم <strong>0% / 50% / 100%</strong>
+    </div>
 
-    <form id="diagForm">
-      <div class="q">
-        <label for="company">رمز الشركة أو المكتب</label>
-        <input type="text" id="company" required placeholder="مثال: TA-01" autocomplete="off" autocapitalize="characters" />
-        <small>يُكتب الرمز فقط بدون مسافات وبأحرف كبيرة.</small>
+    <div class="grid">
+      <div>
+        <label for="code">الرمز السري للشركة *</label>
+        <input id="code" type="text" placeholder="TA-26-XXX" value="TA-26-001" required />
       </div>
-
-      <div id="sectionsContainer"></div>
-
-      <button type="submit">حساب النتيجة وحفظها وتحضير الإرسال بالبريد</button>
-    </form>
-
-    <div class="result" id="resultBox">
-      <div id="resultSummary"></div>
-      <p class="sync-status" id="syncStatus"></p>
-      <div class="actions">
-        <a id="mailLink" class="btn-mail" href="#" target="_blank" rel="noopener">إرسال النتيجة بالبريد (خيار احتياطي)</a>
-        <button type="button" id="copyBtn" class="btn-copy">نسخ ملخص النتيجة</button>
+      <div>
+        <label for="city">المدينة</label>
+        <input id="city" type="text" value="طنجة" />
+      </div>
+      <div>
+        <label for="diagDate">تاريخ التشخيص</label>
+        <input id="diagDate" type="date" />
+      </div>
+      <div>
+        <label for="companyEmail">بريد الشركة (اختياري لنسخة CC)</label>
+        <input id="companyEmail" type="email" placeholder="office@example.com" />
+      </div>
+      <div>
+        <label for="posCount">عدد نقاط البيع / الشبابيك</label>
+        <input id="posCount" type="number" min="0" value="1" />
+      </div>
+      <div>
+        <label for="staffCount">عدد المستخدمين</label>
+        <input id="staffCount" type="number" min="0" value="1" />
       </div>
     </div>
+
+    <div id="pillarsContainer"></div>
+
+    <div class="summary">
+      <div class="kpi"><span>نسبة الإتمام</span><strong id="completionPctText">0%</strong></div>
+      <div class="kpi"><span>المحور 1 (الإدارة)</span><strong id="p1PctText">0%</strong></div>
+      <div class="kpi"><span>المحور 2 (الامتثال)</span><strong id="p2PctText">0%</strong></div>
+      <div class="kpi"><span>المحور 3 (الشبابيك)</span><strong id="p3PctText">0%</strong></div>
+      <div class="kpi"><span>المؤشر العام</span><strong id="overallPctText">0%</strong></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="submitBtn">حساب النتيجة وحفظها وإرسالها</button>
+      <button type="button" class="btn-secondary" id="copyBtn">نسخ الملخص</button>
+      <button type="button" class="btn-secondary" id="mailBtn">تحضير رسالة بريدية</button>
+    </div>
+
+    <div class="status" id="statusBox">جاهز للتعبئة والاختبار.</div>
   </div>
 
   <script>
-    const TARGET_EMAIL = "alscta1@gmail.com";
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyr1vkY5JZEVDNC7UQ_ZR3cALPS8ey64BMBaL0zd8aUNkhr8ytOrhfJzwZIH3hWY4w/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx7HHrRRMQqfSo2qZxile3npKxCdapHeEHX1SEOQK-bx_FFPOvaCbKflk0Mf2oT/exec";
+    const ASSOCIATION_EMAIL = "alscta1@gmail.com";
 
-    const SECTIONS = [
+    const PILLARS = [
       {
-        key: "M1",
-        title: "المحور الأول: الحكامة والمسؤولية",
+        key: "p1",
+        title: "المحور الأول: الحكامة والمسؤولية (8 بنود)",
         items: [
-          "التزام الإدارة والتسيير",
-          "تعيين مسؤول الامتثال",
-          "تحديد المسؤوليات والصلاحيات",
-          "اعتماد سياسة مكافحة غسل الأموال",
-          "توفير الموارد البشرية والتقنية",
-          "التكوين والتحسيس",
-          "التوثيق وحفظ السجلات",
-          "التقييم الدوري للمنظومة"
+          "التزام الإدارة العليا بالامتثال", "تعيين مسؤول الامتثال (MLRO)", "وضوح الصلاحيات والتفويض",
+          "اعتماد سياسة مكافحة غسل الأموال", "تخصيص الموارد اللازمة", "خطة التكوين السنوية",
+          "توثيق القرارات والاجتماعات", "المراجعة الدورية للحكامة"
         ]
       },
       {
-        key: "M2",
-        title: "المحور الثاني: اليقظة والامتثال",
+        key: "p2",
+        title: "المحور الثاني: اليقظة والامتثال (8 بنود)",
         items: [
-          "التعرف على الزبون والتحقق من هويته",
-          "تحديد المستفيد الفعلي",
-          "تصنيف الزبائن حسب المخاطر",
-          "تطبيق تدابير اليقظة المعززة",
-          "مراقبة العمليات",
-          "رصد العمليات غير الاعتيادية",
-          "التصريح بالاشتباه وفق المساطر القانونية",
-          "احترام العقوبات المالية المستهدفة وقوائم الجزاءات"
+          "التحقق من هوية الزبون (KYC)", "تحديد المستفيد الفعلي", "تصنيف المخاطر للزبائن",
+          "اليقظة المعززة للعمليات الحساسة", "المراقبة المستمرة للعمليات", "مساطر التصريح بالاشتباه",
+          "احترام العقوبات المالية المستهدفة", "الالتزام باستعمال منصة SARF"
         ]
       },
       {
-        key: "M3",
-        title: "المحور الثالث: الرقابة الداخلية والفعالية",
+        key: "p3",
+        title: "المحور الثالث: الرقابة الداخلية والشبابيك (8 بنود)",
         items: [
-          "إجراءات الرقابة الداخلية اليومية",
-          "التدقيق الداخلي أو المستقل",
-          "معالجة الملاحظات والتوصيات",
-          "أمن المعطيات والأنظمة المعلوماتية",
-          "خطة استمرارية النشاط",
-          "تحديث السجلات والبيانات في الآجال",
-          "الجاهزية للتفتيش والمراقبة",
-          "مؤشرات الأداء والمتابعة"
+          "إجراءات العمل اليومية بالشبابيك", "المطابقة اليومية للصندوق والعملات", "أرشفة الوثائق وحفظها",
+          "أمن المعطيات والأنظمة", "خطة استمرارية النشاط", "تحديث السجلات القانونية",
+          "الجاهزية لعمليات التفتيش", "تتبع مؤشرات الأداء والامتثال"
         ]
       }
     ];
 
-    const container = document.getElementById("sectionsContainer");
-    const secMax = SECTIONS.map(s => s.items.length * 2);
+    const pillarsContainer = document.getElementById("pillarsContainer");
+    const statusBox = document.getElementById("statusBox");
+    document.getElementById("diagDate").value = new Date().toISOString().slice(0, 10);
 
-    SECTIONS.forEach((sec, sIdx) => {
-      const h2 = document.createElement("h2");
-      h2.textContent = sec.title;
-      container.appendChild(h2);
-
-      sec.items.forEach((labelText, iIdx) => {
-        const id = `q_${sIdx}_${iIdx}`;
-        const div = document.createElement("div");
-        div.className = "q";
-        div.innerHTML = `
-          <label for="${id}">${iIdx + 1}. ${labelText}</label>
-          <select id="${id}" required>
-            <option value="">-- اختر التقييم --</option>
-            <option value="0">0 - غير جاهز</option>
-            <option value="1">1 - جزئي</option>
-            <option value="2">2 - جاهز بالكامل</option>
-          </select>
+    function renderPillars() {
+      pillarsContainer.innerHTML = "";
+      PILLARS.forEach((pillar, pIdx) => {
+        const box = document.createElement("div");
+        box.className = "pillar";
+        box.innerHTML = `
+          <div class="pillar-head">
+            <span>${pillar.title}</span>
+            <span id="${pillar.key}Badge">0%</span>
+          </div>
         `;
-        container.appendChild(div);
+        pillar.items.forEach((labelText, iIdx) => {
+          const id = `${pillar.key}_${iIdx}`;
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `
+            <label for="${id}" style="margin:0">${iIdx + 1}. ${labelText}</label>
+            <select id="${id}" data-pillar="${pIdx}" class="score-select">
+              <option value="" selected>— اختر —</option>
+              <option value="0">0% (غير مطبق)</option>
+              <option value="50">50% (جزئي)</option>
+              <option value="100">100% (مطبق بالكامل)</option>
+            </select>
+          `;
+          box.appendChild(row);
+        });
+        pillarsContainer.appendChild(box);
       });
-    });
 
-    function getLevel(pct) {
-      if (pct >= 85) return "جاهزية مرتفعة";
-      if (pct >= 60) return "جاهزية متوسطة";
-      return "جاهزية منخفضة";
+      document.querySelectorAll(".score-select").forEach(el => {
+        el.addEventListener("change", calculateScores);
+      });
     }
 
-    document.getElementById("diagForm").addEventListener("submit", function (e) {
-      e.preventDefault();
+    function calculateScores() {
+      let totalItems = 0;
+      let answeredItems = 0;
+      const pillarPcts = [];
 
-      const rawCode = document.getElementById("company").value || "";
-      const code = rawCode.replace(/\s+/g, "").toUpperCase();
-      const dateStr = new Date().toISOString().slice(0, 10);
-
-      const secTotals = SECTIONS.map((sec, sIdx) => {
-        let sum = 0;
-        sec.items.forEach((_, iIdx) => {
-          sum += Number(document.getElementById(`q_${sIdx}_${iIdx}`).value || 0);
-        });
-        return sum;
+      PILLARS.forEach((pillar, pIdx) => {
+        const selects = [...document.querySelectorAll(`.score-select[data-pillar="${pIdx}"]`)];
+        totalItems += selects.length;
+        const answered = selects.filter(s => s.value !== "");
+        answeredItems += answered.length;
+        const sum = answered.reduce((acc, s) => acc + Number(s.value), 0);
+        const pct = selects.length ? Math.round((sum / selects.length) * 10) / 10 : 0;
+        pillarPcts.push(pct);
+        document.getElementById(`${pillar.key}Badge`).textContent = `${pct}%`;
       });
 
-      const total = secTotals.reduce((a, b) => a + b, 0);
-      const maxTotal = secMax.reduce((a, b) => a + b, 0);
-      const pct = Math.round((total / maxTotal) * 100);
-      const level = getLevel(pct);
+      const completionPct = totalItems ? Math.round((answeredItems / totalItems) * 1000) / 10 : 0;
+      const overallPct = Math.round(((pillarPcts[0] + pillarPcts[1] + pillarPcts[2]) / 3) * 10) / 10;
 
-      const p1Pct = Math.round((secTotals[0] / secMax[0]) * 100);
-      const p2Pct = Math.round((secTotals[1] / secMax[1]) * 100);
-      const p3Pct = Math.round((secTotals[2] / secMax[2]) * 100);
+      document.getElementById("completionPctText").textContent = `${completionPct}%`;
+      document.getElementById("p1PctText").textContent = `${pillarPcts[0]}%`;
+      document.getElementById("p2PctText").textContent = `${pillarPcts[1]}%`;
+      document.getElementById("p3PctText").textContent = `${pillarPcts[2]}%`;
+      document.getElementById("overallPctText").textContent = `${overallPct}%`;
 
-      const summaryText = [
-        "استمارة التشخيص الذاتي الموحدة - طنجة أصيلة",
-        `الرمز: ${code}`,
-        `التاريخ: ${dateStr}`,
-        `النتيجة الإجمالية: ${total}/${maxTotal} (${pct}%)`,
-        `المستوى: ${level}`,
-        `- المحور الأول: ${secTotals[0]}/${secMax[0]} (${p1Pct}%)`,
-        `- المحور الثاني: ${secTotals[1]}/${secMax[1]} (${p2Pct}%)`,
-        `- المحور الثالث: ${secTotals[2]}/${secMax[2]} (${p3Pct}%)`
+      return {
+        completionPct,
+        p1Pct: pillarPcts[0],
+        p2Pct: pillarPcts[1],
+        p3Pct: pillarPcts[2],
+        overallPct
+      };
+    }
+
+    function buildPayload() {
+      const codeRaw = document.getElementById("code").value.trim().toUpperCase();
+      const scores = calculateScores();
+      return {
+        code: codeRaw || "TA-26-XXX",
+        city: document.getElementById("city").value.trim(),
+        diagDate: document.getElementById("diagDate").value,
+        posCount: Number(document.getElementById("posCount").value || 0),
+        staffCount: Number(document.getElementById("staffCount").value || 0),
+        companyEmail: document.getElementById("companyEmail").value.trim(),
+        ...scores
+      };
+    }
+
+    function buildSummaryText(payload) {
+      return [
+        "ملخص استمارة التشخيص الموحدة — طنجة أصيلة",
+        `الرمز: ${payload.code}`,
+        `المدينة: ${payload.city} | التاريخ: ${payload.diagDate}`,
+        `نقاط البيع: ${payload.posCount} | المستخدمون: ${payload.staffCount}`,
+        `نسبة الإتمام: ${payload.completionPct}%`,
+        `المحور 1: ${payload.p1Pct}% | المحور 2: ${payload.p2Pct}% | المحور 3: ${payload.p3Pct}%`,
+        `المؤشر العام: ${payload.overallPct}%`
       ].join("\n");
+    }
 
-      const resultBox = document.getElementById("resultBox");
-      const resultSummary = document.getElementById("resultSummary");
-      const syncStatus = document.getElementById("syncStatus");
-      const mailLink = document.getElementById("mailLink");
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const payload = buildPayload();
+      if (!/^TA-26-\d{3}$/.test(payload.code)) {
+        statusBox.textContent = "تنبيه: يُفضّل اعتماد الصيغة TA-26-XXX (مثال: TA-26-001).";
+      }
+      statusBox.textContent = "جاري الإرسال والتسجيل في Google Sheets...";
 
-      resultSummary.innerHTML = summaryText.replace(/\n/g, "<br>");
-      syncStatus.textContent = "جاري حفظ النتيجة تلقائياً في سجل الجمعية...";
-      resultBox.style.display = "block";
-
-      const subject = encodeURIComponent(`نتيجة التشخيص الذاتي - ${code} - ${dateStr}`);
-      const body = encodeURIComponent(summaryText);
-      mailLink.href = `mailto:${TARGET_EMAIL}?subject=${subject}&body=${body}`;
-
-      document.getElementById("copyBtn").onclick = function () {
-        navigator.clipboard?.writeText(summaryText);
-        this.textContent = "تم نسخ الملخص";
-      };
-
-      const payload = {
-        companyCode: code,
-        city: "طنجة",
-        diagDate: dateStr,
-        posCount: 1,
-        staffCount: 0,
-        completionPct: 100,
-        s1: secTotals[0],
-        s2: secTotals[1],
-        s3: secTotals[2],
-        total: total,
-        p1Pct: p1Pct,
-        p2Pct: p2Pct,
-        p3Pct: p3Pct,
-        overallPct: pct,
-        level: level,
-        companyEmail: ""
-      };
-
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      })
-        .then(() => {
-          syncStatus.textContent = "تم إرسال النتيجة إلى سجل الجمعية (Submissions). تحقق من الجدول والبريد.";
-        })
-        .catch(() => {
-          syncStatus.textContent = "تعذر الحفظ التلقائي، استخدم زر البريد أو النسخ أعلاه.";
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
         });
+        statusBox.textContent =
+          "تم إرسال الطلب إلى الخادم بنجاح.\n" +
+          "تحقق من ظهور صف واحد في تبويب Submissions ووصول البريد إلى " + ASSOCIATION_EMAIL + ".\n\n" +
+          buildSummaryText(payload);
+      } catch (err) {
+        statusBox.textContent = "تعذر الإرسال: " + (err && err.message ? err.message : String(err));
+      }
     });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = buildSummaryText(buildPayload());
+      await navigator.clipboard.writeText(text);
+      statusBox.textContent = "تم نسخ الملخص إلى الحافظة.";
+    });
+
+    document.getElementById("mailBtn").addEventListener("click", () => {
+      const payload = buildPayload();
+      const subject = encodeURIComponent(`تشخيص أولي | ${payload.code}`);
+      const body = encodeURIComponent(buildSummaryText(payload));
+      const cc = payload.companyEmail ? `&cc=${encodeURIComponent(payload.companyEmail)}` : "";
+      window.location.href = `mailto:${ASSOCIATION_EMAIL}?subject=${subject}${cc}&body=${body}`;
+    });
+
+    renderPillars();
+    calculateScores();
   </script>
 </body>
 </html>
